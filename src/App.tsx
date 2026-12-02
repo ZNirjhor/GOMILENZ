@@ -15,32 +15,13 @@ import {
   CheckCircle2,
   Layers,
 } from 'lucide-react';
-
-const TOKYO_WARDS: string[] = [
-  'Adachi (足立)',
-  'Arakawa (荒川)',
-  'Bunkyo (文京)',
-  'Chiyoda (千代田)',
-  'Chuo (中央)',
-  'Edogawa (江戸川)',
-  'Itabashi (板橋)',
-  'Katsushika (葛飾)',
-  'Kita (北)',
-  'Koto (江東)',
-  'Meguro (目黒)',
-  'Minato (港)',
-  'Nakano (中野)',
-  'Nerima (練馬)',
-  'Ota (大田)',
-  'Setagaya (世田谷)',
-  'Shibuya (渋谷)',
-  'Shinagawa (品川)',
-  'Shinjuku (新宿)',
-  'Suginami (杉並)',
-  'Sumida (墨田)',
-  'Taito (台東)',
-  'Toshima (豊島)',
-];
+import {
+  TOKYO_WARDS,
+  lookupWardByZip,
+  normalizeZipInput,
+  formatZipDisplay,
+} from './wardLookup';
+import { PrivacyTooltip } from './components/PrivacyTooltip';
 
 interface ProcessedImage {
   base64: string;
@@ -81,6 +62,9 @@ export interface SortingResult {
 
 export default function App() {
   const [selectedWard, setSelectedWard] = useState<string>('Shibuya (渋谷)');
+  const [zipCode, setZipCode] = useState<string>('');
+  const [zipError, setZipError] = useState<string>('');
+  const [zipMatchedInfo, setZipMatchedInfo] = useState<{ zip: string; ward: string } | null>(null);
   const [item, setItem] = useState<string>('');
   const [image, setImage] = useState<ProcessedImage | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -89,6 +73,63 @@ export default function App() {
   const [error, setError] = useState<string>('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const applyZipLookup = (rawValue: string, isExplicitSubmit = false) => {
+    const trimmed = rawValue.trim();
+    if (!trimmed) {
+      setZipMatchedInfo(null);
+      setZipError(isExplicitSubmit ? 'Please enter a 7-digit Tokyo zip code (e.g. 150-0001).' : '');
+      return;
+    }
+
+    const { digits, hasInvalidChars } = normalizeZipInput(trimmed);
+    if (hasInvalidChars) {
+      setZipMatchedInfo(null);
+      setZipError('Please enter numbers only (e.g. 150-0001).');
+      return;
+    }
+
+    if (digits.length < 7) {
+      setZipMatchedInfo(null);
+      setZipError(isExplicitSubmit ? 'Please enter a full 7-digit zip code (e.g. 150-0001).' : '');
+      return;
+    }
+
+    if (digits.length > 7) {
+      setZipMatchedInfo(null);
+      setZipError('This zip code is not in our database, please try again.');
+      return;
+    }
+
+    const matchedWard = lookupWardByZip(trimmed);
+    if (matchedWard) {
+      setSelectedWard(matchedWard);
+      setZipMatchedInfo({ zip: formatZipDisplay(digits), ward: matchedWard });
+      setZipError('');
+    } else {
+      setZipMatchedInfo(null);
+      setZipError('This zip code is not in our database, please try again.');
+    }
+  };
+
+  const handleZipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = e.target.value;
+    setZipCode(nextValue);
+    applyZipLookup(nextValue, false);
+  };
+
+  const handleZipKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyZipLookup(zipCode, true);
+    }
+  };
+
+  const clearZipCode = () => {
+    setZipCode('');
+    setZipError('');
+    setZipMatchedInfo(null);
+  };
 
   // Downscale image to ~1500px on the long side before storing
   const processImageFile = (file: File): Promise<ProcessedImage> => {
@@ -412,34 +453,111 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-8">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-          {/* 1. Dropdown of Tokyo's 23 wards in English with Japanese in brackets */}
-          <div>
-            <label htmlFor="ward-select" className="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-emerald-600" />
-              <span>Select Ward (特別区)</span>
-            </label>
-            <div className="relative">
-              <select
-                id="ward-select"
-                value={selectedWard}
-                onChange={(e) => setSelectedWard(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-4 py-3 text-slate-800 font-medium text-base appearance-none transition-colors outline-none cursor-pointer"
-              >
-                {TOKYO_WARDS.map((ward) => (
-                  <option key={ward} value={ward}>
-                    {ward}
-                  </option>
-                ))}
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                </svg>
+          {/* 1. Zip code auto-lookup + Dropdown of Tokyo's 23 wards */}
+          <div className="space-y-4">
+            {/* Zip Code Lookup */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label htmlFor="zip-input" className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-emerald-600" />
+                  <span>Find Ward by Zip Code (郵便番号)</span>
+                </label>
+                <PrivacyTooltip placement="bottom" align="right" />
               </div>
+
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 text-sm font-semibold">
+                    〒
+                  </span>
+                  <input
+                    id="zip-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={12}
+                    value={zipCode}
+                    onChange={handleZipChange}
+                    onKeyDown={handleZipKeyDown}
+                    placeholder="e.g. 150-0001"
+                    aria-invalid={Boolean(zipError)}
+                    className={`w-full bg-slate-50 border rounded-xl pl-9 pr-9 py-2.5 text-slate-900 text-base placeholder:text-slate-400 transition-colors outline-none ${
+                      zipError
+                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100'
+                        : 'border-slate-300 hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100'
+                    }`}
+                  />
+                  {zipCode && (
+                    <button
+                      type="button"
+                      onClick={clearZipCode}
+                      aria-label="Clear zip code"
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => applyZipLookup(zipCode, true)}
+                  className="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 hover:border-emerald-400 font-medium text-sm rounded-xl transition-colors shrink-0 cursor-pointer"
+                >
+                  Find
+                </button>
+              </div>
+
+              {zipError && (
+                <p role="alert" className="mt-1.5 text-xs text-red-600 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{zipError}</span>
+                </p>
+              )}
+
+              {!zipError && zipMatchedInfo && zipMatchedInfo.ward === selectedWard && (
+                <p className="mt-1.5 text-xs text-emerald-700 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    Matched <strong>{zipMatchedInfo.ward}</strong> from zip code {zipMatchedInfo.zip}.
+                  </span>
+                </p>
+              )}
             </div>
-            <p className="mt-1.5 text-xs text-slate-500">
-              Sorting rules and collection days differ across Tokyo&apos;s 23 municipal wards.
-            </p>
+
+            {/* Ward Dropdown */}
+            <div>
+              <label htmlFor="ward-select" className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+                <span>Select Ward (特別区)</span>
+              </label>
+              <div className="relative">
+                <select
+                  id="ward-select"
+                  value={selectedWard}
+                  onChange={(e) => {
+                    const nextWard = e.target.value;
+                    setSelectedWard(nextWard);
+                    if (zipMatchedInfo && zipMatchedInfo.ward !== nextWard) {
+                      setZipMatchedInfo(null);
+                    }
+                  }}
+                  className="w-full bg-slate-50 border border-slate-300 hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-4 py-3 text-slate-800 font-medium text-base appearance-none transition-colors outline-none cursor-pointer"
+                >
+                  {TOKYO_WARDS.map((ward) => (
+                    <option key={ward} value={ward}>
+                      {ward}
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+              <p className="mt-1.5 text-xs text-slate-500">
+                Enter your zip code above or choose directly — sorting rules and collection days differ across Tokyo&apos;s 23 municipal wards.
+              </p>
+            </div>
           </div>
 
           {/* 2. Text box + Upload Trash Photo + Drag & Drop zone */}
@@ -748,9 +866,11 @@ export default function App() {
         </div>
 
         {/* Footer info */}
-        <div className="mt-6 text-center text-xs text-slate-400">
-          GOMILENZ / ゴミレンズ &bull; Tokyo 23 Wards Household Waste Guide &bull; Version 1.0
-        </div>
+        <footer className="mt-6 text-center text-xs text-slate-400 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span>GOMILENZ / ゴミレンズ &bull; Tokyo 23 Wards Household Waste Guide &bull; Version 1.0</span>
+          <span aria-hidden="true">&bull;</span>
+          <PrivacyTooltip placement="top" align="center" />
+        </footer>
       </main>
     </div>
   );
