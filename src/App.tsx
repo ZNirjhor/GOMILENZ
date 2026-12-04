@@ -24,6 +24,7 @@ import {
   formatZipDisplay,
 } from './wardLookup';
 import { PrivacyTooltip } from './components/PrivacyTooltip';
+import { RecentLookups } from './components/RecentLookups';
 
 interface ProcessedImage {
   base64: string;
@@ -73,6 +74,56 @@ export interface SortingResult {
   kb_sources?: KbSourcesMeta;
 }
 
+export interface CategoryStyle {
+  badgeText: string;
+  badgeBg: string;
+  rowBorder: string;
+  accentColor: string;
+  lightBg: string;
+}
+
+export interface HistoryEntry {
+  id: string;
+  ward: string;
+  item: string;
+  result: SortingResult;
+}
+
+const RECENT_LOOKUPS_KEY = 'gomilenz_recent_lookups_v1';
+const MAX_RECENT_LOOKUPS = 5;
+
+function loadHistory(): HistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(RECENT_LOOKUPS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (entry): entry is HistoryEntry =>
+          Boolean(
+            entry &&
+              typeof entry.id === 'string' &&
+              typeof entry.ward === 'string' &&
+              typeof entry.item === 'string' &&
+              entry.result &&
+              Array.isArray(entry.result.parts)
+          )
+      )
+      .slice(0, MAX_RECENT_LOOKUPS);
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(entries: HistoryEntry[]): void {
+  try {
+    localStorage.setItem(RECENT_LOOKUPS_KEY, JSON.stringify(entries));
+  } catch {
+    // Ignore storage errors (e.g. private mode / quota exceeded)
+  }
+}
+
 export default function App() {
   const [selectedWard, setSelectedWard] = useState<string>('Shibuya (渋谷)');
   const [zipCode, setZipCode] = useState<string>('');
@@ -84,6 +135,7 @@ export default function App() {
   const [loading, setLoading] = useState<boolean>(false);
   const [result, setResult] = useState<SortingResult | null>(null);
   const [sourcesExpanded, setSourcesExpanded] = useState<boolean>(false);
+  const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
   const [error, setError] = useState<string>('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -331,7 +383,28 @@ export default function App() {
                 kb_sections: Array.isArray(data.kb_sections) ? data.kb_sections : [],
               }
             : undefined;
-        setResult({ ...data.result, kb_sources: kbSources });
+        const nextResult: SortingResult = { ...data.result, kb_sources: kbSources };
+        setResult(nextResult);
+
+        const entry: HistoryEntry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          ward: selectedWard,
+          item: item.trim() || nextResult.item_name || 'Checked Item',
+          result: nextResult,
+        };
+        setHistory((prev) => {
+          const normalizedItem = (nextResult.item_name || entry.item).toLowerCase();
+          const filtered = prev.filter(
+            (h) =>
+              !(
+                h.ward === entry.ward &&
+                (h.result.item_name || h.item).toLowerCase() === normalizedItem
+              )
+          );
+          const updated = [entry, ...filtered].slice(0, MAX_RECENT_LOOKUPS);
+          saveHistory(updated);
+          return updated;
+        });
       } else {
         throw new Error('Invalid response structure received from assistant.');
       }
@@ -351,9 +424,29 @@ export default function App() {
     'mobile battery power bank',
   ];
 
+  const handleSelectHistory = (entry: HistoryEntry) => {
+    setResult(entry.result);
+    setSelectedWard(entry.ward);
+    if (zipMatchedInfo && zipMatchedInfo.ward !== entry.ward) {
+      setZipMatchedInfo(null);
+    }
+    setItem(entry.result.item_name || entry.item);
+    setError('');
+    setSourcesExpanded(false);
+  };
+
+  const handleClearHistory = () => {
+    setHistory([]);
+    try {
+      localStorage.removeItem(RECENT_LOOKUPS_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   // Map category to color badges as specified:
   // burnable red, non-burnable blue, resources green, plastic yellow, oversized purple, special collection orange, not collected grey
-  const getCategoryStyles = (category: SortingResultPart['category']) => {
+  const getCategoryStyles = (category: SortingResultPart['category']): CategoryStyle => {
     switch (category) {
       case 'burnable':
         return {
@@ -951,6 +1044,13 @@ export default function App() {
             </div>
           )}
         </div>
+
+        <RecentLookups
+          entries={history}
+          onSelect={handleSelectHistory}
+          onClear={handleClearHistory}
+          getCategoryStyles={getCategoryStyles}
+        />
 
         {/* Footer info */}
         <footer className="mt-6 text-center text-xs text-slate-400 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
