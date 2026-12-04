@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { readFileSync, existsSync } from 'fs';
+import { filterKnowledgeBase } from './src/kbFilter.ts';
 
 process.env.DISABLE_HMR = 'true';
 
@@ -205,10 +206,19 @@ app.post('/api/sort', async (req, res) => {
     let parsedResult: SortingResult | null = null;
     let lastError: any = null;
 
+    // Retrieval step: keep only the selected ward's part of the KB (set KB_MODE=full in .env to send the whole file)
+    const kbResult = process.env.KB_MODE === 'full'
+      ? { text: KNOWLEDGE_BASE, filtered: false, wardName: null }
+      : filterKnowledgeBase(KNOWLEDGE_BASE, wardText);
+    console.log(
+      `[retrieval] ward="${wardText}" mode=${kbResult.filtered ? 'ward-filter' : 'full'} ` +
+      `kb_chars=${kbResult.text.length} of ${KNOWLEDGE_BASE.length}`
+    );
+
     // Build system instruction with ward and KB replacements
     const systemInstruction = SYSTEM_INSTRUCTION_V3
       .replaceAll('{ward}', wardText)
-      .replaceAll('{KNOWLEDGE_BASE}', KNOWLEDGE_BASE);
+      .replaceAll('{KNOWLEDGE_BASE}', kbResult.text);
 
     const models = ['gemini-3.8-flash', 'gemini-3.1-flash-lite'];
 
