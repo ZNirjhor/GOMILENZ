@@ -25,6 +25,7 @@ import {
 } from './wardLookup';
 import { PrivacyTooltip } from './components/PrivacyTooltip';
 import { RecentLookups } from './components/RecentLookups';
+import { OversizedBookingCard } from './components/OversizedBookingCard';
 
 interface ProcessedImage {
   base64: string;
@@ -993,6 +994,11 @@ export default function App() {
                     ))}
                   </ul>
                 </div>
+              )}
+
+              {/* Oversized waste booking card */}
+              {result.parts.some((p) => p.category === 'oversized') && (
+                <OversizedBookingCard ward={selectedWard} />
               )}
 
               {/* Collapsible Sources used panel */}
