@@ -26,6 +26,7 @@ Target ward: {ward}
 4. Provide the exact Japanese name for the bin in `category_ja` (e.g. "燃やすごみ", "不燃ごみ", "資源プラスチック", "粗大ごみ", etc.).
 5. Provide practical, actionable preparation steps in `prep_steps` (e.g., "Rinse container with water", "Remove bottle cap and label", "Wrap in thick paper and mark キケン if broken").
 6. Cite the specific rule or section from the Knowledge Base in `kb_reference` (e.g., "Part B (Type 1)", "Part B (Type 4)", "Part D", "Part A4", "Part A7").
+   - Set `kb_tag` to the exact tag (`HIGH`, `MED`, or `CHECK`) of the KB rule you used, or `NONE` if no tagged rule applies.
 7. Indicate `confidence` as "high", "medium", or "low" based on the tag in the Knowledge Base.
 8. If the item contains hazards (batteries, spray cans, pressurized cylinders, broken glass, needles) or size thresholds, include explicit safety reminders in `warnings`.
 9. Set `not_in_kb` to true ONLY if the item or ward rule is not covered in the Knowledge Base sources.

@@ -50,6 +50,7 @@ export interface SortingResultPart {
   category_ja: string;
   prep_steps: string[];
   kb_reference: string;
+  kb_tag: 'HIGH' | 'MED' | 'CHECK' | 'NONE';
   confidence: 'high' | 'medium' | 'low';
 }
 

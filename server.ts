@@ -76,6 +76,7 @@ export interface SortingResultPart {
   category_ja: string;
   prep_steps: string[];
   kb_reference: string;
+  kb_tag: 'HIGH' | 'MED' | 'CHECK' | 'NONE';
   confidence: 'high' | 'medium' | 'low';
 }
 
@@ -139,12 +140,17 @@ const sortingResponseSchema = {
             type: Type.STRING,
             description: 'Reference to section in knowledge base (e.g. Part B Type 1, Part D, Part A8)',
           },
+          kb_tag: {
+            type: Type.STRING,
+            enum: ['HIGH', 'MED', 'CHECK', 'NONE'],
+            description: 'Tag copied from the KB rule used (HIGH, MED, CHECK, or NONE if no tagged rule applies)',
+          },
           confidence: {
             type: Type.STRING,
             enum: ['high', 'medium', 'low'],
           },
         },
-        required: ['part', 'category', 'category_ja', 'prep_steps', 'kb_reference', 'confidence'],
+        required: ['part', 'category', 'category_ja', 'prep_steps', 'kb_reference', 'kb_tag', 'confidence'],
       },
     },
     warnings: {
@@ -164,6 +170,23 @@ const sortingResponseSchema = {
   },
   required: ['item_name', 'materials', 'parts', 'warnings', 'not_in_kb', 'follow_up_question'],
 };
+
+/**
+ * Enforces confidence caps in code based on part category and KB rule tag.
+ */
+function enforceConfidenceRules(result: SortingResult): SortingResult {
+  if (!Array.isArray(result.parts)) {
+    return result;
+  }
+  for (const part of result.parts) {
+    if (part.category === 'unknown' || part.kb_tag === 'CHECK' || part.kb_tag === 'NONE') {
+      part.confidence = 'low';
+    } else if (part.kb_tag === 'MED' && part.confidence === 'high') {
+      part.confidence = 'medium';
+    }
+  }
+  return result;
+}
 
 app.post('/api/sort', async (req, res) => {
   try {
@@ -244,7 +267,7 @@ app.post('/api/sort', async (req, res) => {
           const rawText = response.text?.trim();
           if (rawText) {
             try {
-              parsedResult = JSON.parse(rawText) as SortingResult;
+              parsedResult = enforceConfidenceRules(JSON.parse(rawText) as SortingResult);
               break;
             } catch (parseErr) {
               console.warn(`Failed to parse JSON output from ${model}:`, parseErr, rawText);
