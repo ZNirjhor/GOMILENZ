@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
       (function () {
+        try {
+          var saved = localStorage.getItem('gomilenz-theme');
+          var isDark = saved === 'dark' || (saved !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', Boolean(isDark));
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function () {
         // Intercept Vite HMR WebSocket in environments where WebSocket upgrade is unsupported
         const OriginalWebSocket = window.WebSocket;
         if (typeof window !== 'undefined' && OriginalWebSocket) {
@@ -73,6 +82,12 @@
       })();
     </script>
     <title>GOMILENZ / ゴミレンズ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <meta name="description" content="Tokyo household waste sorting assistant for all 23 wards." />
     <meta property="og:title" content="GOMILENZ / ゴミレンズ" />
     <meta property="og:description" content="Tokyo household waste sorting assistant for all 23 wards." />
