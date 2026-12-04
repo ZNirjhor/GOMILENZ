@@ -15,7 +15,7 @@ Built for the *Generative AI and Applications* final project (Option A: AI appli
 ## Features
 
 - **Photo or text input**, in English or Japanese
-- **Ward-specific answers** for all 23 wards; a postcode can set the ward
+- **Ward-specific answers** for all 23 wards; a zipcode can set the ward
 - **Item split into parts**, each with its own category (with the Japanese name) and preparation steps
 - **Grounded answers**: only the chosen ward's rules from the knowledge base are sent to Gemini
 - **Honest confidence**: each rule in the knowledge base is tagged HIGH, MED or CHECK, and the server caps the model's confidence to match; items the knowledge base doesn't cover come back as Unknown
@@ -83,7 +83,7 @@ The free Gemini tier allows a limited number of requests per day. If the main mo
 | `src/system_instruction_v3.md` | System instruction sent to Gemini |
 | `src/kbFilter.ts` | Ward filter (retrieval step) |
 | `src/oversizedContacts.ts` | Oversized-waste booking contacts for all 23 wards |
-| `src/wardLookup.ts` | Ward list and postcode lookup |
+| `src/wardLookup.ts` | Ward list and zipcode lookup |
 | `src/App.tsx`, `src/components/` | The React interface |
 
 ## Limitations
