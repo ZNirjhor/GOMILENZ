@@ -14,6 +14,8 @@ import {
   BookOpen,
   CheckCircle2,
   Layers,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import {
   TOKYO_WARDS,
@@ -54,6 +56,13 @@ export interface SortingResultPart {
   confidence: 'high' | 'medium' | 'low';
 }
 
+export interface KbSourcesMeta {
+  kb_mode: 'ward-filter' | 'full';
+  kb_chars: number;
+  kb_total_chars: number;
+  kb_sections: string[];
+}
+
 export interface SortingResult {
   item_name: string;
   materials: string[];
@@ -61,6 +70,7 @@ export interface SortingResult {
   warnings: string[];
   not_in_kb: boolean;
   follow_up_question: string | null;
+  kb_sources?: KbSourcesMeta;
 }
 
 export default function App() {
@@ -73,6 +83,7 @@ export default function App() {
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [result, setResult] = useState<SortingResult | null>(null);
+  const [sourcesExpanded, setSourcesExpanded] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -262,6 +273,7 @@ export default function App() {
     setLoading(true);
     setError('');
     setResult(null);
+    setSourcesExpanded(false);
 
     try {
       const fetchPayload = {
@@ -310,7 +322,16 @@ export default function App() {
       }
 
       if (data?.result) {
-        setResult(data.result);
+        const kbSources: KbSourcesMeta | undefined =
+          typeof data.kb_chars === 'number' && typeof data.kb_total_chars === 'number'
+            ? {
+                kb_mode: data.kb_mode === 'full' ? 'full' : 'ward-filter',
+                kb_chars: data.kb_chars,
+                kb_total_chars: data.kb_total_chars,
+                kb_sections: Array.isArray(data.kb_sections) ? data.kb_sections : [],
+              }
+            : undefined;
+        setResult({ ...data.result, kb_sources: kbSources });
       } else {
         throw new Error('Invalid response structure received from assistant.');
       }
@@ -878,6 +899,53 @@ export default function App() {
                       </li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {/* Collapsible Sources used panel */}
+              {result.kb_sources && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setSourcesExpanded((prev) => !prev)}
+                    aria-expanded={sourcesExpanded}
+                    className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-slate-100/80 transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <BookOpen className="w-3.5 h-3.5 text-slate-500" />
+                      <span>Sources used</span>
+                      <span className="text-[11px] font-normal text-slate-500">
+                        ({result.kb_sources.kb_mode})
+                      </span>
+                    </span>
+                    {sourcesExpanded ? (
+                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-slate-400" />
+                    )}
+                  </button>
+
+                  {sourcesExpanded && (
+                    <div className="px-4 pb-3.5 pt-2 border-t border-slate-200 bg-white space-y-2 text-xs text-slate-600">
+                      <p className="font-medium text-slate-700">
+                        Sent {result.kb_sources.kb_chars.toLocaleString()} of{' '}
+                        {result.kb_sources.kb_total_chars.toLocaleString()} characters (
+                        {result.kb_sources.kb_total_chars > 0
+                          ? Math.round(
+                              (result.kb_sources.kb_chars / result.kb_sources.kb_total_chars) * 100
+                            )
+                          : 0}
+                        %)
+                      </p>
+                      {result.kb_sources.kb_sections.length > 0 && (
+                        <ul className="list-disc list-inside space-y-0.5 text-slate-600 pl-1">
+                          {result.kb_sources.kb_sections.map((section, idx) => (
+                            <li key={idx}>{section}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

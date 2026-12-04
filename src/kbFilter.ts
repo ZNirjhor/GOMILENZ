@@ -17,14 +17,30 @@ export interface KbFilterResult {
   text: string;
   filtered: boolean;
   wardName: string | null;
+  sections: string[];
 }
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Extract top-level Part headings when the full KB is used without ward filtering. */
+export function getFullKbSections(kb: string): string[] {
+  const sections: string[] = [];
+  for (const line of kb.replace(/\r\n/g, '\n').split('\n')) {
+    const pm = /^## (Part [A-Z])\./.exec(line);
+    if (pm) sections.push(pm[1]);
+  }
+  return sections;
+}
+
 export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResult {
-  const full: KbFilterResult = { text: kb, filtered: false, wardName: null };
+  const makeFull = (): KbFilterResult => ({
+    text: kb,
+    filtered: false,
+    wardName: null,
+    sections: getFullKbSections(kb),
+  });
   const m = /^([A-Za-z]+)/.exec((wardText || '').trim());
-  if (!m) return full;
+  if (!m) return makeFull();
   const ward = m[1];
   const wardRe = new RegExp(`\\b${escapeRegex(ward)}\\b`);
   const wardRowRe = new RegExp(`^\\| ${escapeRegex(ward)} \\(`);
@@ -41,6 +57,7 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
   }
 
   const out: string[] = [];
+  const sections: string[] = [];
   let foundRow = false;
 
   for (const part of parts) {
@@ -59,9 +76,16 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
               foundRow = true;
               const tableHead = block.filter((l) => /^\| Ward/.test(l) || /^\|---/.test(l));
               out.push(block[0], '', ...tableHead, row, '');
+              const typeMatch = /^### (Type \d+)/.exec(block[0]);
+              sections.push(
+                typeMatch
+                  ? `Part B – ${typeMatch[1]}: ${ward} row`
+                  : `Part B – ${block[0].replace(/^###\s+/, '')}: ${ward} row`
+              );
             }
           } else {
             out.push(...block);
+            sections.push(`Part B – ${block[0].replace(/^###\s+/, '')}`);
           }
         }
         break;
@@ -77,11 +101,14 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
           if (num <= 3) {
             // Cross-ward lists: keep the heading line, plus bullets naming this ward or all wards.
             out.push(block[0]);
+            sections.push(block[0].split(':')[0].trim());
             for (const l of block.slice(1)) {
               if (!l.startsWith('- ') || wardRe.test(l) || /^- (All|Others)/.test(l)) out.push(l);
             }
           } else if (wardRe.test(block[0])) {
             out.push(...block);
+            const wardHeadingMatch = /^(C\d+\.\s+[A-Za-z]+)/.exec(block[0]);
+            sections.push(wardHeadingMatch ? wardHeadingMatch[1] : block[0].split(':')[0].trim());
           }
         }
         break;
@@ -91,18 +118,22 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
         for (const l of part.lines) {
           if (!/^\d+\. /.test(l) || wardRe.test(l) || /TMG|BACKUP/.test(l)) out.push(l);
         }
+        sections.push('Part F');
         break;
       }
       default:
         out.push(...part.lines); // header, A, D, E: keep in full
+        if (part.key !== 'header') {
+          sections.push(`Part ${part.key}`);
+        }
     }
   }
 
-  if (!foundRow) return full;
+  if (!foundRow) return makeFull();
 
   const note =
     `NOTE: This is a filtered copy of the knowledge base for ${ward} only. ` +
     `Other wards' plastic rows, ward sections and sources were removed. ` +
     `Rules in Parts A, D and E still apply. If something isn't covered here, say so.\n\n`;
-  return { text: note + out.join('\n'), filtered: true, wardName: ward };
+  return { text: note + out.join('\n'), filtered: true, wardName: ward, sections };
 }

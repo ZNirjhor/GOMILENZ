@@ -4,7 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { readFileSync, existsSync } from 'fs';
-import { filterKnowledgeBase } from './src/kbFilter.ts';
+import { filterKnowledgeBase, getFullKbSections } from './src/kbFilter.ts';
 
 process.env.DISABLE_HMR = 'true';
 
@@ -231,7 +231,7 @@ app.post('/api/sort', async (req, res) => {
 
     // Retrieval step: keep only the selected ward's part of the KB (set KB_MODE=full in .env to send the whole file)
     const kbResult = process.env.KB_MODE === 'full'
-      ? { text: KNOWLEDGE_BASE, filtered: false, wardName: null }
+      ? { text: KNOWLEDGE_BASE, filtered: false, wardName: null, sections: getFullKbSections(KNOWLEDGE_BASE) }
       : filterKnowledgeBase(KNOWLEDGE_BASE, wardText);
     console.log(
       `[retrieval] ward="${wardText}" mode=${kbResult.filtered ? 'ward-filter' : 'full'} ` +
@@ -289,7 +289,13 @@ app.post('/api/sort', async (req, res) => {
     }
 
     if (parsedResult) {
-      return res.json({ result: parsedResult });
+      return res.json({
+        result: parsedResult,
+        kb_mode: kbResult.filtered ? 'ward-filter' : 'full',
+        kb_chars: kbResult.text.length,
+        kb_total_chars: KNOWLEDGE_BASE.length,
+        kb_sections: kbResult.sections,
+      });
     }
 
     throw lastError || new Error('No valid sorting analysis received.');
