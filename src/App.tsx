@@ -95,7 +95,7 @@ export interface HistoryEntry {
 }
 
 const RECENT_LOOKUPS_KEY = 'gomilenz_recent_lookups_v1';
-const MAX_RECENT_LOOKUPS = 5;
+const MAX_RECENT_LOOKUPS = 20;
 
 function loadHistory(): HistoryEntry[] {
   try {
