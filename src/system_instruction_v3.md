@@ -16,9 +16,11 @@ Target ward: {ward}
      - `resource_paper` (資源古紙 / 新聞・雑誌・段ボール・紙パック)
      - `resource_bottles_cans` (資源 びん・缶)
      - `resource_pet` (資源 ペットボトル)
+     - `resource_other` (資源 — any OTHER item the Knowledge Base says goes out on resource day at the collection point, e.g. fluorescent tubes or spray cans in Shibuya, spray cans in Chuo)
      - `plastic` (プラスチック / 資源プラスチック)
      - `oversized` (粗大ごみ - items over about 30 cm)
-     - `drop_off` (拠点回収 / 回収ボックス)
+     - `drop_off` (拠点回収 / 回収ボックス — the resident must TAKE it to a drop-off point or shop box; never use this for something put out at the collection point)
+     - `special_collection` (a ward's separate hazardous-items day at the collection point, e.g. Chiyoda's 蛍光管等の日; put the day's Japanese name in `category_ja`)
      - `not_collected` (収集不可 - home appliances, PCs, hazardous items, etc.)
      - `unknown` (rules unknown or cannot be determined)
 4. Provide the exact Japanese name for the bin in `category_ja` (e.g. "燃やすごみ", "不燃ごみ", "資源プラスチック", "粗大ごみ", etc.).

@@ -65,9 +65,11 @@ export interface SortingResultPart {
     | 'resource_paper'
     | 'resource_bottles_cans'
     | 'resource_pet'
+    | 'resource_other'
     | 'plastic'
     | 'oversized'
     | 'drop_off'
+    | 'special_collection'
     | 'not_collected'
     | 'unknown';
   category_ja: string;
@@ -114,9 +116,11 @@ const sortingResponseSchema = {
               'resource_paper',
               'resource_bottles_cans',
               'resource_pet',
+              'resource_other',
               'plastic',
               'oversized',
               'drop_off',
+              'special_collection',
               'not_collected',
               'unknown',
             ],

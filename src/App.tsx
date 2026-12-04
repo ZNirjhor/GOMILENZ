@@ -40,9 +40,11 @@ export interface SortingResultPart {
     | 'resource_paper'
     | 'resource_bottles_cans'
     | 'resource_pet'
+    | 'resource_other'
     | 'plastic'
     | 'oversized'
     | 'drop_off'
+    | 'special_collection'
     | 'not_collected'
     | 'unknown';
   category_ja: string;
@@ -328,7 +330,7 @@ export default function App() {
   ];
 
   // Map category to color badges as specified:
-  // burnable red, non-burnable blue, resources green, plastic yellow, oversized purple, not collected grey
+  // burnable red, non-burnable blue, resources green, plastic yellow, oversized purple, special collection orange, not collected grey
   const getCategoryStyles = (category: SortingResultPart['category']) => {
     switch (category) {
       case 'burnable':
@@ -371,6 +373,14 @@ export default function App() {
           accentColor: 'text-emerald-700',
           lightBg: 'bg-emerald-50/50',
         };
+      case 'resource_other':
+        return {
+          badgeText: 'Resources (Other)',
+          badgeBg: 'bg-emerald-600 text-white',
+          rowBorder: 'border-emerald-200',
+          accentColor: 'text-emerald-700',
+          lightBg: 'bg-emerald-50/50',
+        };
       case 'plastic':
         return {
           badgeText: 'Plastic Resource',
@@ -394,6 +404,14 @@ export default function App() {
           rowBorder: 'border-gray-200',
           accentColor: 'text-gray-700',
           lightBg: 'bg-gray-50',
+        };
+      case 'special_collection':
+        return {
+          badgeText: 'Special Collection Day',
+          badgeBg: 'bg-orange-600 text-white',
+          rowBorder: 'border-orange-200',
+          accentColor: 'text-orange-700',
+          lightBg: 'bg-orange-50/50',
         };
       case 'not_collected':
         return {
