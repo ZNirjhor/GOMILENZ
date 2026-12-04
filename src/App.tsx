@@ -26,6 +26,7 @@ import {
 import { PrivacyTooltip } from './components/PrivacyTooltip';
 import { RecentLookups } from './components/RecentLookups';
 import { OversizedBookingCard } from './components/OversizedBookingCard';
+import { ReminderCard } from './components/ReminderCard';
 
 interface ProcessedImage {
   base64: string;
@@ -135,6 +136,7 @@ export default function App() {
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [result, setResult] = useState<SortingResult | null>(null);
+  const [lookupKey, setLookupKey] = useState<number>(0);
   const [sourcesExpanded, setSourcesExpanded] = useState<boolean>(false);
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
   const [error, setError] = useState<string>('');
@@ -326,6 +328,7 @@ export default function App() {
     setLoading(true);
     setError('');
     setResult(null);
+    setLookupKey((k) => k + 1);
     setSourcesExpanded(false);
 
     try {
@@ -427,6 +430,7 @@ export default function App() {
 
   const handleSelectHistory = (entry: HistoryEntry) => {
     setResult(entry.result);
+    setLookupKey((k) => k + 1);
     setSelectedWard(entry.ward);
     if (zipMatchedInfo && zipMatchedInfo.ward !== entry.ward) {
       setZipMatchedInfo(null);
@@ -1000,6 +1004,13 @@ export default function App() {
               {result.parts.some((p) => p.category === 'oversized') && (
                 <OversizedBookingCard ward={selectedWard} />
               )}
+
+              {/* Demo email reminder card */}
+              <ReminderCard
+                key={lookupKey}
+                result={result}
+                getCategoryStyles={getCategoryStyles}
+              />
 
               {/* Collapsible Sources used panel */}
               {result.kb_sources && (
