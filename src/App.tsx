@@ -461,7 +461,7 @@ export default function App() {
         return {
           badgeText: 'Burnable',
           badgeBg: 'bg-red-600 text-white',
-          rowBorder: 'border-red-200',
+          rowBorder: 'border-l-red-600',
           accentColor: 'text-red-700',
           lightBg: 'bg-red-50/50',
         };
@@ -469,7 +469,7 @@ export default function App() {
         return {
           badgeText: 'Non-burnable',
           badgeBg: 'bg-blue-600 text-white',
-          rowBorder: 'border-blue-200',
+          rowBorder: 'border-l-blue-600',
           accentColor: 'text-blue-700',
           lightBg: 'bg-blue-50/50',
         };
@@ -477,7 +477,7 @@ export default function App() {
         return {
           badgeText: 'Resources (Paper)',
           badgeBg: 'bg-emerald-600 text-white',
-          rowBorder: 'border-emerald-200',
+          rowBorder: 'border-l-emerald-600',
           accentColor: 'text-emerald-700',
           lightBg: 'bg-emerald-50/50',
         };
@@ -485,7 +485,7 @@ export default function App() {
         return {
           badgeText: 'Resources (Bottles/Cans)',
           badgeBg: 'bg-emerald-600 text-white',
-          rowBorder: 'border-emerald-200',
+          rowBorder: 'border-l-emerald-600',
           accentColor: 'text-emerald-700',
           lightBg: 'bg-emerald-50/50',
         };
@@ -493,7 +493,7 @@ export default function App() {
         return {
           badgeText: 'Resources (PET Bottle)',
           badgeBg: 'bg-emerald-600 text-white',
-          rowBorder: 'border-emerald-200',
+          rowBorder: 'border-l-emerald-600',
           accentColor: 'text-emerald-700',
           lightBg: 'bg-emerald-50/50',
         };
@@ -501,7 +501,7 @@ export default function App() {
         return {
           badgeText: 'Resources (Other)',
           badgeBg: 'bg-emerald-600 text-white',
-          rowBorder: 'border-emerald-200',
+          rowBorder: 'border-l-emerald-600',
           accentColor: 'text-emerald-700',
           lightBg: 'bg-emerald-50/50',
         };
@@ -509,7 +509,7 @@ export default function App() {
         return {
           badgeText: 'Plastic Resource',
           badgeBg: 'bg-yellow-500 text-slate-900 font-bold',
-          rowBorder: 'border-yellow-300',
+          rowBorder: 'border-l-yellow-500',
           accentColor: 'text-yellow-800',
           lightBg: 'bg-yellow-50/60',
         };
@@ -517,7 +517,7 @@ export default function App() {
         return {
           badgeText: 'Oversized',
           badgeBg: 'bg-purple-600 text-white',
-          rowBorder: 'border-purple-200',
+          rowBorder: 'border-l-purple-600',
           accentColor: 'text-purple-700',
           lightBg: 'bg-purple-50/50',
         };
@@ -525,7 +525,7 @@ export default function App() {
         return {
           badgeText: 'Drop-off Box',
           badgeBg: 'bg-gray-600 text-white',
-          rowBorder: 'border-gray-200',
+          rowBorder: 'border-l-gray-600',
           accentColor: 'text-gray-700',
           lightBg: 'bg-gray-50',
         };
@@ -533,7 +533,7 @@ export default function App() {
         return {
           badgeText: 'Special Collection Day',
           badgeBg: 'bg-orange-600 text-white',
-          rowBorder: 'border-orange-200',
+          rowBorder: 'border-l-orange-600',
           accentColor: 'text-orange-700',
           lightBg: 'bg-orange-50/50',
         };
@@ -541,7 +541,7 @@ export default function App() {
         return {
           badgeText: 'Not Collected',
           badgeBg: 'bg-gray-600 text-white',
-          rowBorder: 'border-gray-300',
+          rowBorder: 'border-l-gray-600',
           accentColor: 'text-gray-700',
           lightBg: 'bg-gray-50',
         };
@@ -550,7 +550,7 @@ export default function App() {
         return {
           badgeText: 'Unknown',
           badgeBg: 'bg-gray-500 text-white',
-          rowBorder: 'border-gray-200',
+          rowBorder: 'border-l-gray-500',
           accentColor: 'text-gray-600',
           lightBg: 'bg-gray-50',
         };
@@ -560,48 +560,52 @@ export default function App() {
   const getConfidenceStyle = (confidence: 'high' | 'medium' | 'low') => {
     switch (confidence) {
       case 'high':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        return 'bg-[#111318] text-[#FFC531] border-[#111318]';
       case 'medium':
-        return 'bg-amber-100 text-amber-800 border-amber-300';
+        return 'bg-[#111318] text-[#D1D5DB] border-[#111318]';
       case 'low':
       default:
-        return 'bg-slate-100 text-slate-700 border-slate-300';
+        return 'bg-[#111318] text-[#FB923C] border-[#111318]';
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F2F3F5] text-[#111318] flex flex-col font-sans">
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white shadow-xs">
-        <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-sm">
+      <header className="bg-[#111318] border-b border-[#252932]">
+        <div className="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-[10px] bg-[#FFC531] flex items-center justify-center text-[#111318] shrink-0">
               <Trash2 className="w-5 h-5" />
             </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-                <span>GOMILENZ</span>
-                <span className="text-emerald-700 font-medium text-base">ゴミレンズ</span>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-1.5 leading-tight">
+                <span>
+                  <span className="text-white">GOMI</span>
+                  <span className="text-[#FFC531]">LENZ</span>
+                </span>
+                <span className="text-[#5C6270] font-normal">|</span>
+                <span className="text-[#22D3EE] font-bold text-base sm:text-lg">ゴミレンズ</span>
               </h1>
-              <p className="text-xs text-slate-500">One man&apos;s trash is another man&apos;s treasure</p>
+              <p className="text-xs text-[#9CA3AF] truncate">One man&apos;s trash is another man&apos;s treasure</p>
             </div>
           </div>
-          <span className="text-xs font-medium px-2.5 py-1 bg-emerald-50 text-emerald-800 rounded-full border border-emerald-200">
+          <span className="text-[11px] font-bold px-2.5 py-1 bg-[#1B1F27] text-[#D5D8DE] rounded-full border border-[#2C313C] shrink-0">
             Tokyo 23 Wards
           </span>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6">
+        <div className="bg-white rounded-[10px] border border-[#D5D8DE] p-4 sm:p-6 space-y-5">
           {/* 1. Zip code auto-lookup + Dropdown of Tokyo's 23 wards */}
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {/* Zip Code Lookup */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label htmlFor="zip-input" className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="zip-input" className="text-xs sm:text-sm font-bold text-[#111318] flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-[#111318]" />
                   <span>Find Ward by Zip Code (郵便番号)</span>
                 </label>
                 <PrivacyTooltip placement="bottom" align="right" />
@@ -609,7 +613,7 @@ export default function App() {
 
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 text-sm font-semibold">
+                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#5C6270] text-sm font-bold">
                     〒
                   </span>
                   <input
@@ -622,10 +626,10 @@ export default function App() {
                     onKeyDown={handleZipKeyDown}
                     placeholder="e.g. 150-0001"
                     aria-invalid={Boolean(zipError)}
-                    className={`w-full bg-slate-50 border rounded-xl pl-9 pr-9 py-2.5 text-slate-900 text-base placeholder:text-slate-400 transition-colors outline-none ${
+                    className={`w-full bg-white border rounded-[10px] pl-9 pr-9 py-2 text-[#111318] text-sm sm:text-base placeholder:text-slate-400 transition-colors outline-none ${
                       zipError
-                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100'
-                        : 'border-slate-300 hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100'
+                        ? 'border-red-500 focus:border-red-600 focus:ring-2 focus:ring-red-100'
+                        : 'border-[#D5D8DE] hover:border-slate-400 focus:border-[#FFC531] focus:ring-2 focus:ring-[#FFC531]/40'
                     }`}
                   />
                   {zipCode && (
@@ -633,7 +637,7 @@ export default function App() {
                       type="button"
                       onClick={clearZipCode}
                       aria-label="Clear zip code"
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#5C6270] hover:text-[#111318] cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -643,21 +647,21 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => applyZipLookup(zipCode, true)}
-                  className="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 hover:border-emerald-400 font-medium text-sm rounded-xl transition-colors shrink-0 cursor-pointer"
+                  className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#2563EB] text-white font-bold text-sm rounded-[10px] transition-colors shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFC531] focus:ring-offset-1"
                 >
                   Find
                 </button>
               </div>
 
               {zipError && (
-                <p role="alert" className="mt-1.5 text-xs text-red-600 flex items-center gap-1.5">
+                <p role="alert" className="mt-1.5 text-xs text-red-600 flex items-center gap-1.5 font-medium">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{zipError}</span>
                 </p>
               )}
 
               {!zipError && zipMatchedInfo && zipMatchedInfo.ward === selectedWard && (
-                <p className="mt-1.5 text-xs text-emerald-700 flex items-center gap-1.5">
+                <p className="mt-1.5 text-xs text-emerald-700 flex items-center gap-1.5 font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     Matched <strong>{zipMatchedInfo.ward}</strong> from zip code {zipMatchedInfo.zip}.
@@ -668,7 +672,7 @@ export default function App() {
 
             {/* Ward Dropdown */}
             <div>
-              <label htmlFor="ward-select" className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
+              <label htmlFor="ward-select" className="text-xs sm:text-sm font-bold text-[#111318] mb-1.5 flex items-center gap-1.5">
                 <span>Select Ward (特別区)</span>
               </label>
               <div className="relative">
@@ -682,7 +686,7 @@ export default function App() {
                       setZipMatchedInfo(null);
                     }
                   }}
-                  className="w-full bg-slate-50 border border-slate-300 hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-4 py-3 text-slate-800 font-medium text-base appearance-none transition-colors outline-none cursor-pointer"
+                  className="w-full bg-white border border-[#D5D8DE] hover:border-slate-400 focus:border-[#FFC531] focus:ring-2 focus:ring-[#FFC531]/40 rounded-[10px] px-3.5 py-2.5 text-[#111318] font-semibold text-sm sm:text-base appearance-none transition-colors outline-none cursor-pointer"
                 >
                   {TOKYO_WARDS.map((ward) => (
                     <option key={ward} value={ward}>
@@ -690,31 +694,31 @@ export default function App() {
                     </option>
                   ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#5C6270]">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                   </svg>
                 </div>
               </div>
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="mt-1.5 text-xs text-[#5C6270]">
                 Enter your zip code above or choose directly — sorting rules and collection days differ across Tokyo&apos;s 23 municipal wards.
               </p>
             </div>
           </div>
 
           {/* 2. Text box + Upload Trash Photo + Drag & Drop zone */}
-          <form onSubmit={handleCheck} className="space-y-4">
+          <form onSubmit={handleCheck} className="space-y-3.5">
             <div>
-              <label htmlFor="item-input" className="block text-sm font-semibold text-slate-700 mb-2 flex items-center justify-between">
+              <label htmlFor="item-input" className="text-xs sm:text-sm font-bold text-[#111318] mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Search className="w-4 h-4 text-emerald-600" />
+                  <Search className="w-4 h-4 text-[#111318]" />
                   <span>Item to Sort</span>
                 </span>
-                <span className="text-xs text-slate-400 font-normal">Photo or text</span>
+                <span className="text-xs text-[#5C6270] font-normal">Photo or text</span>
               </label>
 
               {/* Input row: Text box with Upload Trash Photo button next to it */}
-              <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
                   <input
                     id="item-input"
@@ -722,7 +726,7 @@ export default function App() {
                     value={item}
                     onChange={(e) => setItem(e.target.value)}
                     placeholder="Type an item, e.g. 'plastic hanger'"
-                    className="w-full bg-slate-50 border border-slate-300 hover:border-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 rounded-xl px-4 py-3 text-slate-900 text-base placeholder:text-slate-400 transition-colors outline-none"
+                    className="w-full bg-white border border-[#D5D8DE] hover:border-slate-400 focus:border-[#FFC531] focus:ring-2 focus:ring-[#FFC531]/40 rounded-[10px] px-3.5 py-2.5 text-[#111318] text-sm sm:text-base placeholder:text-slate-400 transition-colors outline-none"
                   />
                 </div>
 
@@ -738,7 +742,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 hover:border-emerald-400 font-medium text-sm rounded-xl transition-colors shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#15803D] hover:bg-[#166534] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#15803D] text-white font-bold text-sm rounded-[10px] transition-colors shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFC531] focus:ring-offset-1"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Upload Trash Photo</span>
@@ -752,21 +756,21 @@ export default function App() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-xl p-3.5 sm:p-4 text-center cursor-pointer transition-all ${
+              className={`border-2 border-dashed rounded-[10px] p-3 text-center cursor-pointer transition-colors ${
                 isDragging
-                  ? 'border-emerald-500 bg-emerald-50/70 scale-[0.99]'
-                  : 'border-slate-300 hover:border-emerald-400 bg-slate-50/60 hover:bg-emerald-50/30'
+                  ? 'border-[#FFC531] bg-[#FFC531]/15'
+                  : 'border-[#D5D8DE] hover:border-[#111318] bg-[#F2F3F5]/60 hover:bg-[#F2F3F5]'
               }`}
             >
-              <div className="flex items-center justify-center gap-2 text-xs text-slate-600">
-                <ImageIcon className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center justify-center gap-2 text-xs text-[#5C6270]">
+                <ImageIcon className="w-4 h-4 text-[#111318]" />
                 <span>
                   Drag &amp; drop trash photo here, or paste with{' '}
-                  <kbd className="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded shadow-2xs font-mono text-slate-700">
+                  <kbd className="px-1.5 py-0.5 text-[10px] bg-white border border-[#D5D8DE] rounded font-mono text-[#111318]">
                     Ctrl
                   </kbd>{' '}
                   +{' '}
-                  <kbd className="px-1.5 py-0.5 text-[10px] bg-white border border-slate-300 rounded shadow-2xs font-mono text-slate-700">
+                  <kbd className="px-1.5 py-0.5 text-[10px] bg-white border border-[#D5D8DE] rounded font-mono text-[#111318]">
                     V
                   </kbd>
                 </span>
@@ -775,8 +779,8 @@ export default function App() {
 
             {/* Thumbnail Preview with Remove Button */}
             {image && (
-              <div className="flex items-center gap-3.5 p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-white border border-emerald-200 shadow-2xs shrink-0">
+              <div className="flex items-center gap-3 p-2.5 bg-[#F2F3F5] border border-[#D5D8DE] rounded-[10px]">
+                <div className="relative w-14 h-14 rounded-[8px] overflow-hidden bg-white border border-[#D5D8DE] shrink-0">
                   <img
                     src={image.previewUrl}
                     alt="Trash item thumbnail"
@@ -784,15 +788,15 @@ export default function App() {
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-slate-800 truncate">{image.fileName}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-sm font-bold text-[#111318] truncate">{image.fileName}</p>
+                  <p className="text-xs text-[#5C6270] mt-0.5">
                     Ready for analysis &bull; Resized to {image.width}&times;{image.height}px
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={removeImage}
-                  className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 text-rose-700 hover:text-rose-800 bg-white hover:bg-rose-50 border border-[#D5D8DE] rounded-[8px] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFC531]"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Remove</span>
@@ -801,16 +805,16 @@ export default function App() {
             )}
 
             {/* Quick Suggestions */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-xs text-slate-500 mr-1 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-500" /> Examples:
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-xs font-semibold text-[#5C6270] mr-1 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-[#FFC531]" /> Examples:
               </span>
               {sampleItems.map((sample) => (
                 <button
                   type="button"
                   key={sample}
                   onClick={() => setItem(sample)}
-                  className="text-xs bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-200 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                  className="text-xs bg-[#F2F3F5] hover:bg-[#FFC531]/25 hover:border-[#FFC531] border border-[#D5D8DE] text-[#111318] font-medium px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFC531]"
                 >
                   {sample}
                 </button>
@@ -822,7 +826,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={loading || (!item.trim() && !image)}
-                className="w-full sm:w-auto min-w-[140px] bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold px-6 py-3 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto min-w-[140px] bg-[#FFC531] hover:bg-[#F0B418] active:bg-[#E0A610] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#FFC531] text-[#111318] font-extrabold px-6 py-2.5 rounded-[10px] transition-colors flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFC531] focus:ring-offset-2"
               >
                 {loading ? (
                   <>
@@ -838,25 +842,25 @@ export default function App() {
 
           {/* Error Message */}
           {error && (
-            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5">
+            <div className="p-3.5 rounded-[10px] bg-red-50 border border-red-300 text-red-800 text-sm flex items-start gap-2.5">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium">Notice</p>
-                <p className="text-xs mt-0.5 text-red-600">{error}</p>
+                <p className="font-bold">Notice</p>
+                <p className="text-xs mt-0.5 text-red-700">{error}</p>
               </div>
             </div>
           )}
 
           {/* Follow-up question shown above the result card if set */}
           {result && result.follow_up_question && (
-            <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 flex items-start gap-3 shadow-2xs">
+            <div className="p-3.5 rounded-[10px] bg-[#F2F3F5] border border-[#D5D8DE] border-l-[6px] border-l-blue-600 text-[#111318] flex items-start gap-3">
               <HelpCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
               <div className="flex-1">
-                <div className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-0.5">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-blue-700 mb-0.5">
                   Follow-up Question
                 </div>
-                <p className="text-sm font-medium">{result.follow_up_question}</p>
-                <p className="text-xs text-blue-600 mt-1">
+                <p className="text-sm font-semibold">{result.follow_up_question}</p>
+                <p className="text-xs text-[#5C6270] mt-1">
                   You can refine your input in the text box above to confirm sizing or materials.
                 </p>
               </div>
@@ -865,14 +869,14 @@ export default function App() {
 
           {/* 3. Structured Result Card */}
           {result && (
-            <div className="mt-6 pt-6 border-t border-slate-200 space-y-5">
+            <div className="mt-5 pt-5 border-t border-[#D5D8DE] space-y-4">
               {/* Not in KB banner if applicable */}
               {result.not_in_kb && (
-                <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-3">
+                <div className="p-3.5 rounded-[10px] bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-3">
                   <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-sm">Not in my sources — check your ward&apos;s official guide</p>
-                    <p className="text-xs text-amber-700 mt-0.5">
+                    <p className="font-bold text-sm">Not in my sources — check your ward&apos;s official guide</p>
+                    <p className="text-xs text-amber-800 mt-0.5">
                       This item or specific ward variation is not detailed in our verified knowledge base. Please verify with your local municipal collection calendar or ward app.
                     </p>
                   </div>
@@ -880,25 +884,25 @@ export default function App() {
               )}
 
               {/* Result Card Header */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-[#F2F3F5] border border-[#D5D8DE] rounded-[10px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-slate-900 capitalize">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base sm:text-lg font-extrabold text-[#111318] capitalize">
                       {result.item_name || item || 'Checked Item'}
                     </h2>
-                    <span className="text-xs bg-emerald-100 text-emerald-800 font-medium px-2 py-0.5 rounded-md">
+                    <span className="text-xs bg-[#111318] text-white font-bold px-2 py-0.5 rounded-[6px]">
                       {selectedWard}
                     </span>
                   </div>
                   {result.materials && result.materials.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                      <span className="text-xs text-slate-500 flex items-center gap-1">
+                      <span className="text-xs text-[#5C6270] font-medium flex items-center gap-1">
                         <Layers className="w-3 h-3" /> Materials:
                       </span>
                       {result.materials.map((mat, idx) => (
                         <span
                           key={idx}
-                          className="text-[11px] bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-md font-medium"
+                          className="text-[11px] bg-white border border-[#D5D8DE] text-[#111318] px-2 py-0.5 rounded-[6px] font-semibold"
                         >
                           {mat}
                         </span>
@@ -908,14 +912,14 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs font-semibold text-[#5C6270]">
                     {result.parts.length} part{result.parts.length > 1 ? 's' : ''} to sort
                   </span>
                   {hasCollectableParts(result.parts) && (
                     <button
                       type="button"
                       onClick={() => setReminderOpen(true)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-[8px] bg-[#FFC531] hover:bg-[#F0B418] text-[#111318] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FFC531] focus:ring-offset-1"
                     >
                       <Bell className="w-3.5 h-3.5" />
                       <span>Remind me</span>
@@ -925,8 +929,8 @@ export default function App() {
               </div>
 
               {/* Rows: One row per part */}
-              <div className="space-y-3.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="space-y-3">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-[#5C6270]">
                   Sorting Breakdown by Component
                 </div>
 
@@ -937,25 +941,25 @@ export default function App() {
                   return (
                     <div
                       key={index}
-                      className={`p-4 sm:p-5 rounded-xl border ${styles.rowBorder} ${styles.lightBg} transition-all space-y-3`}
+                      className={`p-3.5 sm:p-4 rounded-[10px] border border-[#D5D8DE] border-l-[6px] ${styles.rowBorder} bg-white space-y-2.5`}
                     >
                       {/* Top row: Part name, Category badges, Japanese name, Confidence chip */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           {/* Part name */}
-                          <span className="text-base font-bold text-slate-900 capitalize">
+                          <span className="text-base font-extrabold text-[#111318] capitalize">
                             {part.part}
                           </span>
 
                           {/* Coloured bin badge */}
                           <span
-                            className={`text-xs px-2.5 py-1 rounded-md font-semibold tracking-tight shadow-2xs ${styles.badgeBg}`}
+                            className={`text-xs px-3 py-1 rounded-[6px] font-bold tracking-tight ${styles.badgeBg}`}
                           >
                             {styles.badgeText}
                           </span>
 
                           {/* Japanese bin name */}
-                          <span className="text-xs font-bold bg-white text-slate-800 border border-slate-300 px-2 py-0.5 rounded-md">
+                          <span className="text-xs font-bold bg-[#F2F3F5] text-[#111318] border border-[#D5D8DE] px-2 py-0.5 rounded-[6px]">
                             {part.category_ja}
                           </span>
                         </div>
@@ -963,7 +967,7 @@ export default function App() {
                         {/* Confidence chip */}
                         <div className="flex items-center gap-2 shrink-0">
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ${confidenceClass}`}
+                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${confidenceClass}`}
                           >
                             {part.confidence} confidence
                           </span>
@@ -972,8 +976,8 @@ export default function App() {
 
                       {/* Prep steps */}
                       {part.prep_steps && part.prep_steps.length > 0 && (
-                        <div className="pt-1">
-                          <p className="text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1">
+                        <div className="pt-0.5">
+                          <p className="text-xs font-bold text-[#111318] mb-1 flex items-center gap-1">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                             <span>Preparation Steps:</span>
                           </p>
@@ -988,9 +992,9 @@ export default function App() {
                       )}
 
                       {/* Source reference */}
-                      <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
+                      <div className="pt-2 border-t border-[#E6E8EC] flex items-center justify-between text-xs text-[#5C6270]">
                         <span className="flex items-center gap-1">
-                          <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                          <BookOpen className="w-3.5 h-3.5 text-[#5C6270]" />
                           <span>Source: {part.kb_reference || 'Knowledge Base'}</span>
                         </span>
                       </div>
@@ -1001,8 +1005,8 @@ export default function App() {
 
               {/* Warnings in an orange box */}
               {result.warnings && result.warnings.length > 0 && (
-                <div className="p-4 rounded-xl bg-orange-50 border border-orange-300 text-orange-950 space-y-1.5 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-800">
+                <div className="p-3.5 rounded-[10px] bg-orange-50 border border-orange-300 text-orange-950 space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-orange-800">
                     <AlertTriangle className="w-4 h-4 text-orange-600 shrink-0" />
                     <span>Important Warnings &amp; Guidelines</span>
                   </div>
@@ -1032,30 +1036,30 @@ export default function App() {
 
               {/* Collapsible Sources used panel */}
               {result.kb_sources && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+                <div className="rounded-[10px] border border-[#D5D8DE] bg-[#F2F3F5] overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setSourcesExpanded((prev) => !prev)}
                     aria-expanded={sourcesExpanded}
-                    className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-slate-100/80 transition-colors cursor-pointer"
+                    className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-bold text-[#111318] hover:bg-[#E6E8EC] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#FFC531]"
                   >
                     <span className="flex items-center gap-2">
-                      <BookOpen className="w-3.5 h-3.5 text-slate-500" />
+                      <BookOpen className="w-3.5 h-3.5 text-[#5C6270]" />
                       <span>Sources used</span>
-                      <span className="text-[11px] font-normal text-slate-500">
+                      <span className="text-[11px] font-medium text-[#5C6270]">
                         ({result.kb_sources.kb_mode})
                       </span>
                     </span>
                     {sourcesExpanded ? (
-                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                      <ChevronDown className="w-4 h-4 text-[#5C6270]" />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-slate-400" />
+                      <ChevronRight className="w-4 h-4 text-[#5C6270]" />
                     )}
                   </button>
 
                   {sourcesExpanded && (
-                    <div className="px-4 pb-3.5 pt-2 border-t border-slate-200 bg-white space-y-2 text-xs text-slate-600">
-                      <p className="font-medium text-slate-700">
+                    <div className="px-4 pb-3 pt-2 border-t border-[#D5D8DE] bg-white space-y-1.5 text-xs text-slate-700">
+                      <p className="font-bold text-[#111318]">
                         Sent {result.kb_sources.kb_chars.toLocaleString()} of{' '}
                         {result.kb_sources.kb_total_chars.toLocaleString()} characters (
                         {result.kb_sources.kb_total_chars > 0
@@ -1066,7 +1070,7 @@ export default function App() {
                         %)
                       </p>
                       {result.kb_sources.kb_sections.length > 0 && (
-                        <ul className="list-disc list-inside space-y-0.5 text-slate-600 pl-1">
+                        <ul className="list-disc list-inside space-y-0.5 text-[#5C6270] pl-1">
                           {result.kb_sources.kb_sections.map((section, idx) => (
                             <li key={idx}>{section}</li>
                           ))}
@@ -1088,7 +1092,7 @@ export default function App() {
         />
 
         {/* Footer info */}
-        <footer className="mt-6 text-center text-xs text-slate-400 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <footer className="mt-5 text-center text-xs text-[#5C6270] flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <span>GOMILENZ / ゴミレンズ &bull; Tokyo 23 Wards Household Waste Guide &bull; Version 1.0</span>
           <span aria-hidden="true">&bull;</span>
           <PrivacyTooltip placement="top" align="center" />

@@ -67,9 +67,9 @@ export function PrivacyTooltip({
             setOpen(false);
           }
         }}
-        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-emerald-700 focus:text-emerald-700 underline decoration-dotted underline-offset-4 transition-colors cursor-pointer rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+        className="inline-flex items-center gap-1 text-xs font-medium text-[#15803D] hover:text-[#166534] focus:text-[#166534] underline decoration-dotted decoration-[#15803D] hover:decoration-[#166534] underline-offset-4 transition-colors cursor-pointer rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-[#FFC531]"
       >
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
         <span>Privacy</span>
       </button>
 
@@ -77,9 +77,9 @@ export function PrivacyTooltip({
         <div
           id={tooltipId}
           role="tooltip"
-          className={`absolute z-30 w-64 sm:w-72 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed shadow-lg border border-slate-700 text-left ${positionClasses} ${alignClasses}`}
+          className={`absolute z-30 w-64 sm:w-72 p-3 rounded-[10px] bg-[#111318] text-slate-100 text-xs leading-relaxed border border-[#2C313C] text-left ${positionClasses} ${alignClasses}`}
         >
-          <p className="font-semibold text-emerald-300 mb-1 flex items-center gap-1.5">
+          <p className="font-bold text-[#FFC531] mb-1 flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             <span>Your Privacy</span>
           </p>
