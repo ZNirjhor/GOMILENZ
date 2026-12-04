@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   MapPin,
   Search,
-  Trash2,
   Loader2,
   Sparkles,
   AlertCircle,
@@ -30,6 +29,7 @@ import { PrivacyTooltip } from './components/PrivacyTooltip';
 import { RecentLookups } from './components/RecentLookups';
 import { OversizedBookingCard } from './components/OversizedBookingCard';
 import { ReminderCard, hasCollectableParts } from './components/ReminderCard';
+import { LogoMark } from './components/LogoMark';
 
 interface ProcessedImage {
   base64: string;
@@ -616,9 +616,7 @@ export default function App() {
       <header className="bg-[#111318] border-b border-[#252932]">
         <div className="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[10px] bg-[#FFC531] flex items-center justify-center text-[#111318] shrink-0">
-              <Trash2 className="w-5 h-5" />
-            </div>
+            <LogoMark size={36} className="shrink-0" />
             <div className="min-w-0">
               <h1 className="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-1.5 leading-tight">
                 <span>
