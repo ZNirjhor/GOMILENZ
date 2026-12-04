@@ -16,6 +16,7 @@ import {
   Layers,
   ChevronDown,
   ChevronRight,
+  Bell,
 } from 'lucide-react';
 import {
   TOKYO_WARDS,
@@ -26,7 +27,7 @@ import {
 import { PrivacyTooltip } from './components/PrivacyTooltip';
 import { RecentLookups } from './components/RecentLookups';
 import { OversizedBookingCard } from './components/OversizedBookingCard';
-import { ReminderCard } from './components/ReminderCard';
+import { ReminderCard, hasCollectableParts } from './components/ReminderCard';
 
 interface ProcessedImage {
   base64: string;
@@ -137,6 +138,7 @@ export default function App() {
   const [loading, setLoading] = useState<boolean>(false);
   const [result, setResult] = useState<SortingResult | null>(null);
   const [lookupKey, setLookupKey] = useState<number>(0);
+  const [reminderOpen, setReminderOpen] = useState<boolean>(false);
   const [sourcesExpanded, setSourcesExpanded] = useState<boolean>(false);
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
   const [error, setError] = useState<string>('');
@@ -329,6 +331,7 @@ export default function App() {
     setError('');
     setResult(null);
     setLookupKey((k) => k + 1);
+    setReminderOpen(false);
     setSourcesExpanded(false);
 
     try {
@@ -431,6 +434,7 @@ export default function App() {
   const handleSelectHistory = (entry: HistoryEntry) => {
     setResult(entry.result);
     setLookupKey((k) => k + 1);
+    setReminderOpen(false);
     setSelectedWard(entry.ward);
     if (zipMatchedInfo && zipMatchedInfo.ward !== entry.ward) {
       setZipMatchedInfo(null);
@@ -903,8 +907,20 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="text-xs text-slate-500 text-right shrink-0">
-                  <span>{result.parts.length} part{result.parts.length > 1 ? 's' : ''} to sort</span>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <span className="text-xs text-slate-500">
+                    {result.parts.length} part{result.parts.length > 1 ? 's' : ''} to sort
+                  </span>
+                  {hasCollectableParts(result.parts) && (
+                    <button
+                      type="button"
+                      onClick={() => setReminderOpen(true)}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer"
+                    >
+                      <Bell className="w-3.5 h-3.5" />
+                      <span>Remind me</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1005,9 +1021,11 @@ export default function App() {
                 <OversizedBookingCard ward={selectedWard} />
               )}
 
-              {/* Demo email reminder card */}
+              {/* Reminder modal (kept mounted per lookup so close/reopen preserves input) */}
               <ReminderCard
                 key={lookupKey}
+                isOpen={reminderOpen}
+                onClose={() => setReminderOpen(false)}
                 result={result}
                 getCategoryStyles={getCategoryStyles}
               />
