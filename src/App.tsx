@@ -62,11 +62,17 @@ export interface SortingResultPart {
   confidence: 'high' | 'medium' | 'low';
 }
 
+export interface KbSectionText {
+  name: string;
+  text: string;
+}
+
 export interface KbSourcesMeta {
   kb_mode: 'ward-filter' | 'full';
   kb_chars: number;
   kb_total_chars: number;
   kb_sections: string[];
+  kb_section_texts?: KbSectionText[];
 }
 
 export interface SortingResult {
@@ -138,6 +144,67 @@ function getInitialTheme(): 'light' | 'dark' {
   return 'light';
 }
 
+function renderTextWithLinks(text: string): React.ReactNode {
+  const urlRegex = /(https?:\/\/[^\s<>"'\u2014\u2013]+)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = urlRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+
+    const rawUrl = match[0];
+    let cleanUrl = rawUrl;
+    while (cleanUrl.length > 0) {
+      const lastChar = cleanUrl[cleanUrl.length - 1];
+      if (lastChar === ')') {
+        const openCount = (cleanUrl.match(/\(/g) || []).length;
+        const closeCount = (cleanUrl.match(/\)/g) || []).length;
+        if (closeCount > openCount) {
+          cleanUrl = cleanUrl.slice(0, -1);
+          continue;
+        }
+        break;
+      }
+      if (/[.,;:!?\u2014\u2013\]"']/.test(lastChar)) {
+        cleanUrl = cleanUrl.slice(0, -1);
+        continue;
+      }
+      break;
+    }
+
+    const trailing = rawUrl.slice(cleanUrl.length);
+    if (/^https?:\/\/\S+$/.test(cleanUrl)) {
+      parts.push(
+        <a
+          key={`${match.index}-${cleanUrl}`}
+          href={cleanUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-700 dark:text-cyan-400 underline hover:text-blue-900 dark:hover:text-cyan-300 break-all"
+        >
+          {cleanUrl}
+        </a>
+      );
+      if (trailing) {
+        parts.push(trailing);
+      }
+    } else {
+      parts.push(rawUrl);
+    }
+
+    lastIndex = match.index + rawUrl.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : text;
+}
+
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
   const [selectedWard, setSelectedWard] = useState<string>('Shibuya (渋谷)');
@@ -152,6 +219,7 @@ export default function App() {
   const [lookupKey, setLookupKey] = useState<number>(0);
   const [reminderOpen, setReminderOpen] = useState<boolean>(false);
   const [sourcesExpanded, setSourcesExpanded] = useState<boolean>(false);
+  const [expandedSections, setExpandedSections] = useState<Record<number, boolean>>({});
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
   const [error, setError] = useState<string>('');
 
@@ -374,6 +442,7 @@ export default function App() {
     setLookupKey((k) => k + 1);
     setReminderOpen(false);
     setSourcesExpanded(false);
+    setExpandedSections({});
 
     try {
       const fetchPayload = {
@@ -422,6 +491,13 @@ export default function App() {
       }
 
       if (data?.result) {
+        const kbSectionTexts: KbSectionText[] | undefined = Array.isArray(data.kb_section_texts)
+          ? data.kb_section_texts.filter(
+              (entry: any): entry is KbSectionText =>
+                Boolean(entry && typeof entry.name === 'string' && typeof entry.text === 'string')
+            )
+          : undefined;
+
         const kbSources: KbSourcesMeta | undefined =
           typeof data.kb_chars === 'number' && typeof data.kb_total_chars === 'number'
             ? {
@@ -429,16 +505,31 @@ export default function App() {
                 kb_chars: data.kb_chars,
                 kb_total_chars: data.kb_total_chars,
                 kb_sections: Array.isArray(data.kb_sections) ? data.kb_sections : [],
+                ...(kbSectionTexts ? { kb_section_texts: kbSectionTexts } : {}),
               }
             : undefined;
         const nextResult: SortingResult = { ...data.result, kb_sources: kbSources };
         setResult(nextResult);
 
+        // Omit kb_section_texts from saved history to keep localStorage small
+        const historyKbSources: KbSourcesMeta | undefined = kbSources
+          ? {
+              kb_mode: kbSources.kb_mode,
+              kb_chars: kbSources.kb_chars,
+              kb_total_chars: kbSources.kb_total_chars,
+              kb_sections: kbSources.kb_sections,
+            }
+          : undefined;
+        const historyResult: SortingResult = {
+          ...data.result,
+          ...(historyKbSources ? { kb_sources: historyKbSources } : {}),
+        };
+
         const entry: HistoryEntry = {
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           ward: selectedWard,
           item: item.trim() || nextResult.item_name || 'Checked Item',
-          result: nextResult,
+          result: historyResult,
         };
         setHistory((prev) => {
           const normalizedItem = (nextResult.item_name || entry.item).toLowerCase();
@@ -483,6 +574,7 @@ export default function App() {
     setItem(entry.result.item_name || entry.item);
     setError('');
     setSourcesExpanded(false);
+    setExpandedSections({});
   };
 
   const handleClearHistory = () => {
@@ -1118,12 +1210,50 @@ export default function App() {
                           : 0}
                         %)
                       </p>
-                      {result.kb_sources.kb_sections.length > 0 && (
-                        <ul className="list-disc list-inside space-y-0.5 text-[#5C6270] dark:text-[#9CA3AF] pl-1">
-                          {result.kb_sources.kb_sections.map((section, idx) => (
-                            <li key={idx}>{section}</li>
-                          ))}
+                      {result.kb_sources.kb_section_texts && result.kb_sources.kb_section_texts.length > 0 ? (
+                        <ul className="space-y-1.5 pt-1">
+                          {result.kb_sources.kb_section_texts.map((section, idx) => {
+                            const isOpen = Boolean(expandedSections[idx]);
+                            return (
+                              <li
+                                key={`${idx}-${section.name}`}
+                                className="rounded-[8px] border border-[#D5D8DE] dark:border-[#2A2D35] bg-[#F2F3F5] dark:bg-[#1F2128] overflow-hidden"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedSections((prev) => ({
+                                      ...prev,
+                                      [idx]: !prev[idx],
+                                    }))
+                                  }
+                                  aria-expanded={isOpen}
+                                  className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs font-semibold text-[#111318] dark:text-[#E6E8EC] hover:bg-[#E6E8EC] dark:hover:bg-[#2A2D35] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#FFC531]"
+                                >
+                                  <span>{section.name}</span>
+                                  {isOpen ? (
+                                    <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#5C6270] dark:text-[#9CA3AF]" />
+                                  ) : (
+                                    <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[#5C6270] dark:text-[#9CA3AF]" />
+                                  )}
+                                </button>
+                                {isOpen && (
+                                  <div className="px-3 py-2.5 border-t border-[#D5D8DE] dark:border-[#2A2D35] bg-white dark:bg-[#181A20] max-h-[300px] overflow-y-auto text-xs leading-relaxed text-slate-700 dark:text-[#D5D8DE] whitespace-pre-wrap break-words">
+                                    {renderTextWithLinks(section.text)}
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
                         </ul>
+                      ) : (
+                        result.kb_sources.kb_sections.length > 0 && (
+                          <ul className="list-disc list-inside space-y-0.5 text-[#5C6270] dark:text-[#9CA3AF] pl-1">
+                            {result.kb_sources.kb_sections.map((section, idx) => (
+                              <li key={idx}>{section}</li>
+                            ))}
+                          </ul>
+                        )
                       )}
                     </div>
                   )}

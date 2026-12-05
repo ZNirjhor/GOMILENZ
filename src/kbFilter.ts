@@ -13,11 +13,17 @@
  * This is metadata filtering by ward, NOT semantic (embedding) search.
  */
 
+export interface KbSectionText {
+  name: string;
+  text: string;
+}
+
 export interface KbFilterResult {
   text: string;
   filtered: boolean;
   wardName: string | null;
   sections: string[];
+  sectionTexts: KbSectionText[];
 }
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -32,12 +38,36 @@ export function getFullKbSections(kb: string): string[] {
   return sections;
 }
 
+/** Extract top-level Part headings and full Part text when the full KB is used. */
+export function getFullKbSectionTexts(kb: string): KbSectionText[] {
+  const lines = kb.replace(/\r\n/g, '\n').split('\n');
+  const sectionTexts: KbSectionText[] = [];
+  let current: { name: string; lines: string[] } | null = null;
+
+  for (const line of lines) {
+    const pm = /^## (Part [A-Z])\./.exec(line);
+    if (pm) {
+      if (current) {
+        sectionTexts.push({ name: current.name, text: current.lines.join('\n').trim() });
+      }
+      current = { name: pm[1], lines: [line] };
+    } else if (current) {
+      current.lines.push(line);
+    }
+  }
+  if (current) {
+    sectionTexts.push({ name: current.name, text: current.lines.join('\n').trim() });
+  }
+  return sectionTexts;
+}
+
 export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResult {
   const makeFull = (): KbFilterResult => ({
     text: kb,
     filtered: false,
     wardName: null,
     sections: getFullKbSections(kb),
+    sectionTexts: getFullKbSectionTexts(kb),
   });
   const m = /^([A-Za-z]+)/.exec((wardText || '').trim());
   if (!m) return makeFull();
@@ -58,6 +88,7 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
 
   const out: string[] = [];
   const sections: string[] = [];
+  const sectionTexts: KbSectionText[] = [];
   let foundRow = false;
 
   for (const part of parts) {
@@ -75,17 +106,20 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
             if (row) {
               foundRow = true;
               const tableHead = block.filter((l) => /^\| Ward/.test(l) || /^\|---/.test(l));
-              out.push(block[0], '', ...tableHead, row, '');
+              const keptLines = [block[0], '', ...tableHead, row, ''];
+              out.push(...keptLines);
               const typeMatch = /^### (Type \d+)/.exec(block[0]);
-              sections.push(
-                typeMatch
-                  ? `Part B – ${typeMatch[1]}: ${ward} row`
-                  : `Part B – ${block[0].replace(/^###\s+/, '')}: ${ward} row`
-              );
+              const name = typeMatch
+                ? `Part B – ${typeMatch[1]}: ${ward} row`
+                : `Part B – ${block[0].replace(/^###\s+/, '')}: ${ward} row`;
+              sections.push(name);
+              sectionTexts.push({ name, text: keptLines.join('\n').trim() });
             }
           } else {
             out.push(...block);
-            sections.push(`Part B – ${block[0].replace(/^###\s+/, '')}`);
+            const name = `Part B – ${block[0].replace(/^###\s+/, '')}`;
+            sections.push(name);
+            sectionTexts.push({ name, text: block.join('\n').trim() });
           }
         }
         break;
@@ -100,31 +134,42 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
           const num = Number(/^C(\d+)\./.exec(block[0])![1]);
           if (num <= 3) {
             // Cross-ward lists: keep the heading line, plus bullets naming this ward or all wards.
-            out.push(block[0]);
-            sections.push(block[0].split(':')[0].trim());
+            const keptLines = [block[0]];
             for (const l of block.slice(1)) {
-              if (!l.startsWith('- ') || wardRe.test(l) || /^- (All|Others)/.test(l)) out.push(l);
+              if (!l.startsWith('- ') || wardRe.test(l) || /^- (All|Others)/.test(l)) keptLines.push(l);
             }
+            out.push(...keptLines);
+            const name = block[0].split(':')[0].trim();
+            sections.push(name);
+            sectionTexts.push({ name, text: keptLines.join('\n').trim() });
           } else if (wardRe.test(block[0])) {
             out.push(...block);
             const wardHeadingMatch = /^(C\d+\.\s+[A-Za-z]+)/.exec(block[0]);
-            sections.push(wardHeadingMatch ? wardHeadingMatch[1] : block[0].split(':')[0].trim());
+            const name = wardHeadingMatch ? wardHeadingMatch[1] : block[0].split(':')[0].trim();
+            sections.push(name);
+            sectionTexts.push({ name, text: block.join('\n').trim() });
           }
         }
         break;
       }
       case 'F': {
         // Keep numbered sources for this ward plus the shared ones (TMG, backup tracker).
+        const keptLines: string[] = [];
         for (const l of part.lines) {
-          if (!/^\d+\. /.test(l) || wardRe.test(l) || /TMG|BACKUP/.test(l)) out.push(l);
+          if (!/^\d+\. /.test(l) || wardRe.test(l) || /TMG|BACKUP/.test(l)) keptLines.push(l);
         }
-        sections.push('Part F');
+        out.push(...keptLines);
+        const name = 'Part F';
+        sections.push(name);
+        sectionTexts.push({ name, text: keptLines.join('\n').trim() });
         break;
       }
       default:
         out.push(...part.lines); // header, A, D, E: keep in full
         if (part.key !== 'header') {
-          sections.push(`Part ${part.key}`);
+          const name = `Part ${part.key}`;
+          sections.push(name);
+          sectionTexts.push({ name, text: part.lines.join('\n').trim() });
         }
     }
   }
@@ -135,5 +180,5 @@ export function filterKnowledgeBase(kb: string, wardText: string): KbFilterResul
     `NOTE: This is a filtered copy of the knowledge base for ${ward} only. ` +
     `Other wards' plastic rows, ward sections and sources were removed. ` +
     `Rules in Parts A, D and E still apply. If something isn't covered here, say so.\n\n`;
-  return { text: note + out.join('\n'), filtered: true, wardName: ward, sections };
+  return { text: note + out.join('\n'), filtered: true, wardName: ward, sections, sectionTexts };
 }

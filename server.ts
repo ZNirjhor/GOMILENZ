@@ -4,7 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { readFileSync, existsSync } from 'fs';
-import { filterKnowledgeBase, getFullKbSections } from './src/kbFilter.ts';
+import { filterKnowledgeBase, getFullKbSections, getFullKbSectionTexts } from './src/kbFilter.ts';
 
 process.env.DISABLE_HMR = 'true';
 
@@ -231,7 +231,13 @@ app.post('/api/sort', async (req, res) => {
 
     // Retrieval step: keep only the selected ward's part of the KB (set KB_MODE=full in .env to send the whole file)
     const kbResult = process.env.KB_MODE === 'full'
-      ? { text: KNOWLEDGE_BASE, filtered: false, wardName: null, sections: getFullKbSections(KNOWLEDGE_BASE) }
+      ? {
+          text: KNOWLEDGE_BASE,
+          filtered: false,
+          wardName: null,
+          sections: getFullKbSections(KNOWLEDGE_BASE),
+          sectionTexts: getFullKbSectionTexts(KNOWLEDGE_BASE),
+        }
       : filterKnowledgeBase(KNOWLEDGE_BASE, wardText);
     console.log(
       `[retrieval] ward="${wardText}" mode=${kbResult.filtered ? 'ward-filter' : 'full'} ` +
@@ -295,6 +301,7 @@ app.post('/api/sort', async (req, res) => {
         kb_chars: kbResult.text.length,
         kb_total_chars: KNOWLEDGE_BASE.length,
         kb_sections: kbResult.sections,
+        kb_section_texts: kbResult.sectionTexts,
       });
     }
 
